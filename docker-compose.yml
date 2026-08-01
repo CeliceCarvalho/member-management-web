@@ -1,0 +1,10 @@
+services:
+  attendance-web:
+    build:
+      context: .
+      args:
+        VITE_API_URL: /api
+    container_name: attendance-web
+    ports:
+      - "8080:80"
+    restart: unless-stopped
