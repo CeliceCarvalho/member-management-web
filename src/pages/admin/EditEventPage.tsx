@@ -24,9 +24,12 @@ export function EditEventPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [initialValues, setInitialValues] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
+      setInitialValues(null);
+      setLoading(true);
       if (!eventId) return;
       try {
         const [event, loadedGroups] = await Promise.all([getEvent(eventId), listGroups()]);
@@ -38,6 +41,7 @@ export function EditEventPage() {
         setStatus(event.status);
         setGroupId(event.group_ids[0] ?? '');
         setGroups(loadedGroups);
+        setInitialValues(JSON.stringify([event.name, event.date, event.start_time.slice(0, 5), event.end_time?.slice(0, 5) ?? '', event.location ?? '', event.status, event.group_ids[0] ?? '']));
       } catch {
         setError('Não foi possível carregar o evento.');
       } finally {
@@ -48,7 +52,10 @@ export function EditEventPage() {
     void load();
   }, [eventId]);
 
+  const hasChanges = initialValues !== null && (JSON.stringify([name, date, startTime, endTime, location, status, groupId]) !== initialValues);
+
   async function handleSave() {
+    if (loading || saving || !hasChanges) return;
     if (!eventId || !name || !date || !startTime) {
       setError('Preencha nome, data e horário inicial.');
       return;
@@ -106,7 +113,7 @@ export function EditEventPage() {
         </FormSection> : null}
         {!loading ? <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="flex-end">
           <Button variant="outlined" size="large" onClick={() => navigate(eventId ? `/admin/events/${eventId}` : '/admin/events')}>Cancelar</Button>
-          <Button variant="contained" size="large" disabled={saving} onClick={handleSave}>{saving ? 'Salvando...' : 'Salvar Evento'}</Button>
+          <Button variant="contained" size="large" disabled={saving || !hasChanges} onClick={handleSave}>{saving ? 'Salvando...' : 'Salvar Evento'}</Button>
         </Stack> : null}
       </Stack>
     </AdminLayout>
@@ -115,7 +122,7 @@ export function EditEventPage() {
 
 function FormSection({ children, icon, title }: { children: React.ReactNode; icon: React.ReactNode; title: string }) {
   return (
-    <Card variant="outlined" sx={{ p: 3, borderColor: '#d7dee8' }}>
+    <Card variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderColor: '#d7dee8' }}>
       <Stack direction="row" spacing={1.5} alignItems="center" mb={3}>
         <Avatar sx={{ bgcolor: '#bfe9fb', color: 'primary.dark' }}>{icon}</Avatar>
         <Typography variant="h5" fontWeight={900}>{title}</Typography>

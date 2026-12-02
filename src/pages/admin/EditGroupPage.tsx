@@ -38,9 +38,12 @@ export function EditGroupPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [initialValues, setInitialValues] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
+      setInitialValues(null);
+      setLoading(true);
       if (!groupId) return;
       try {
         const [group, loadedMembers] = await Promise.all([getGroup(groupId), listMembers()]);
@@ -53,6 +56,7 @@ export function EditGroupPage() {
         setMembers(loadedMembers);
         setLeader(loadedMembers.find((member) => member.id === group.leader_id) ?? null);
         setCoLeader(loadedMembers.find((member) => member.id === group.co_leader_id) ?? null);
+        setInitialValues(JSON.stringify([group.name, group.type, group.weekday ?? 'Segunda-feira', group.time?.slice(0, 5) ?? '', group.recurring_location ?? '', loadedMembers.find((member) => member.id === group.leader_id)?.id ?? null, loadedMembers.find((member) => member.id === group.co_leader_id)?.id ?? null, group.active]));
       } catch {
         setError('Não foi possível carregar o grupo.');
       } finally {
@@ -63,7 +67,10 @@ export function EditGroupPage() {
     void load();
   }, [groupId]);
 
+  const hasChanges = initialValues !== null && (JSON.stringify([name, type, weekday, time, location, leader?.id ?? null, coLeader?.id ?? null, active]) !== initialValues);
+
   async function handleSave() {
+    if (loading || saving || !hasChanges) return;
     if (!groupId || !name) {
       setError('Preencha o nome do grupo.');
       return;
@@ -127,7 +134,7 @@ export function EditGroupPage() {
         </FormSection> : null}
         {!loading ? <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="flex-end">
           <Button variant="outlined" size="large" onClick={() => navigate(groupId ? `/admin/groups/${groupId}` : '/admin/groups')}>Cancelar</Button>
-          <Button variant="contained" size="large" disabled={saving} onClick={handleSave}>{saving ? 'Salvando...' : 'Salvar Grupo'}</Button>
+          <Button variant="contained" size="large" disabled={saving || !hasChanges} onClick={handleSave}>{saving ? 'Salvando...' : 'Salvar Grupo'}</Button>
         </Stack> : null}
       </Stack>
     </AdminLayout>
@@ -164,7 +171,7 @@ function MemberAutocomplete({ label, members, onChange, value }: { label: string
 
 function FormSection({ children, icon, title }: { children: React.ReactNode; icon: React.ReactNode; title: string }) {
   return (
-    <Card variant="outlined" sx={{ p: 3, borderColor: '#d7dee8' }}>
+    <Card variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderColor: '#d7dee8' }}>
       <Stack direction="row" spacing={1.5} alignItems="center" mb={3}>
         <Avatar sx={{ bgcolor: '#bfe9fb', color: 'primary.dark' }}>{icon}</Avatar>
         <Typography variant="h5" fontWeight={900}>{title}</Typography>
