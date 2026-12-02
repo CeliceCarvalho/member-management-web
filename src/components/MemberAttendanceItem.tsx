@@ -39,7 +39,7 @@ export function MemberAttendanceItem({ checked, member, onChange }: MemberAttend
         secondary={member.category}
         primaryTypographyProps={{ fontWeight: 800, color: 'text.primary' }}
         secondaryTypographyProps={{ fontWeight: 700, color: 'text.secondary' }}
-        sx={{ pr: 7 }}
+        sx={{ pr: 7, minWidth: 0, overflowWrap: 'anywhere' }}
       />
     </ListItem>
   );

@@ -6,6 +6,7 @@ import {
   Box,
   Button,
   Card,
+  Checkbox,
   Chip,
   FormControl,
   InputAdornment,
@@ -17,7 +18,6 @@ import {
   MenuItem,
   Select,
   Stack,
-  Switch,
   TextField,
   Typography,
 } from '@mui/material';
@@ -94,14 +94,14 @@ export function AdminAttendancePage() {
     });
   }, [members, search, selectedGroupId]);
 
-  const pendingMembers = useMemo(
-    () => filteredMembers.filter((member) => !selectedMemberIds.has(member.id)),
-    [filteredMembers, selectedMemberIds],
+  const selectedMembers = useMemo(
+    () => members.filter((member) => selectedMemberIds.has(member.id)),
+    [members, selectedMemberIds],
   );
 
-  const registeredMembers = useMemo(
-    () => filteredMembers.filter((member) => selectedMemberIds.has(member.id)),
-    [filteredMembers, selectedMemberIds],
+  const hasChanges = event !== null && (
+    selectedMemberIds.size !== event.attendance_member_ids.length ||
+    event.attendance_member_ids.some((memberId) => !selectedMemberIds.has(memberId))
   );
 
   function setMemberPresence(memberId: string, checked: boolean) {
@@ -127,7 +127,7 @@ export function AdminAttendancePage() {
   }
 
   async function handleSave() {
-    if (!eventId) {
+    if (!eventId || loading || saving || !hasChanges) {
       return;
     }
 
@@ -156,7 +156,7 @@ export function AdminAttendancePage() {
 
       {!loading && event ? (
         <Stack spacing={3}>
-          <Card variant="outlined" sx={{ p: 3, borderColor: '#cfd7e3' }}>
+          <Card variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderColor: '#cfd7e3' }}>
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} alignItems={{ md: 'center' }}>
               <Box sx={{ width: 76, height: 82, borderRadius: 2, bgcolor: '#deebff', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                 <Box textAlign="center">
@@ -221,27 +221,26 @@ export function AdminAttendancePage() {
                   ),
                 }}
               />
-              <Button variant="outlined" startIcon={<DoneAllIcon />} onClick={selectAllFiltered}>
+              <Button variant="outlined" startIcon={<DoneAllIcon />} sx={{ whiteSpace: 'nowrap', flexShrink: 0 }} disabled={saving} onClick={selectAllFiltered}>
                 Selecionar todos
-              </Button>
-              <Button variant="contained" disabled={saving} onClick={handleSave}>
-                {saving ? 'Salvando...' : 'Salvar Presença'}
               </Button>
             </Stack>
           </Card>
 
           <Stack direction={{ xs: 'column', lg: 'row' }} spacing={3} alignItems="flex-start">
             <AttendanceSection
-              title={`Não registradas (${pendingMembers.length})`}
-              emptyText="Nenhuma pessoa pendente com os filtros atuais."
-              members={pendingMembers}
+              title={`Todas as pessoas (${filteredMembers.length})`}
+              emptyText="Nenhuma pessoa encontrada com os filtros atuais."
+              members={filteredMembers}
+              disabled={saving}
               selectedMemberIds={selectedMemberIds}
               onChange={setMemberPresence}
             />
             <AttendanceSection
-              title={`Já registradas (${registeredMembers.length})`}
-              emptyText="Nenhuma pessoa registrada com os filtros atuais."
-              members={registeredMembers}
+              title={`Selecionadas (${selectedMembers.length})`}
+              emptyText="Marque as pessoas na lista ao lado para registrar a presença."
+              members={selectedMembers}
+              disabled={saving}
               selectedMemberIds={selectedMemberIds}
               onChange={setMemberPresence}
             />
@@ -251,7 +250,7 @@ export function AdminAttendancePage() {
             <Button variant="outlined" size="large" onClick={() => navigate(`/admin/events/${event.id}`)}>
               Voltar ao Evento
             </Button>
-            <Button variant="contained" size="large" disabled={saving} onClick={handleSave}>
+            <Button variant="contained" size="large" disabled={saving || !hasChanges} onClick={handleSave}>
               {saving ? 'Salvando...' : 'Salvar Presença'}
             </Button>
           </Stack>
@@ -262,12 +261,14 @@ export function AdminAttendancePage() {
 }
 
 function AttendanceSection({
+  disabled,
   emptyText,
   members,
   onChange,
   selectedMemberIds,
   title,
 }: {
+  disabled: boolean;
   emptyText: string;
   members: Member[];
   onChange: (memberId: string, checked: boolean) => void;
@@ -275,7 +276,7 @@ function AttendanceSection({
   title: string;
 }) {
   return (
-    <Card variant="outlined" sx={{ flex: 1, width: '100%', p: 2.5, borderColor: '#cfd7e3' }}>
+    <Card variant="outlined" sx={{ flex: 1, width: '100%', minWidth: 0, p: { xs: 2, sm: 2.5 }, borderColor: '#cfd7e3' }}>
       <Typography variant="h5" fontWeight={900} mb={2}>
         {title}
       </Typography>
@@ -285,11 +286,13 @@ function AttendanceSection({
             <ListItem
               key={member.id}
               secondaryAction={
-                <Switch
+                <Checkbox
+                  disabled={disabled}
                   edge="end"
                   checked={selectedMemberIds.has(member.id)}
                   onChange={(event) => onChange(member.id, event.target.checked)}
                   color="primary"
+                  inputProps={{ 'aria-label': `Presença de ${member.name}` }}
                 />
               }
               sx={{ px: 0, py: 1.25, borderBottom: '1px solid #eef2f7' }}
@@ -302,7 +305,7 @@ function AttendanceSection({
                 secondary={categoryLabel(member.category)}
                 primaryTypographyProps={{ fontWeight: 800 }}
                 secondaryTypographyProps={{ color: 'text.secondary', fontWeight: 700 }}
-                sx={{ pr: 7 }}
+                sx={{ pr: 7, minWidth: 0, overflowWrap: 'anywhere' }}
               />
             </ListItem>
           ))}

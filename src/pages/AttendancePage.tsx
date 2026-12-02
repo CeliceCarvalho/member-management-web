@@ -178,7 +178,7 @@ export function AttendancePage() {
             />
           </Stack>
 
-          <Stack direction="row" justifyContent="space-between" alignItems="center" gap={2}>
+          <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'stretch', sm: 'center' }} gap={2}>
             <Box>
               <Typography fontWeight={800} textTransform="uppercase" color="text.secondary">
                 Pessoas pendentes ({pendingMembers.length})
@@ -187,7 +187,7 @@ export function AttendancePage() {
                 {selectedMemberIds.size} selecionadas
               </Typography>
             </Box>
-            <Button startIcon={<DoneAllIcon />} onClick={selectAllFiltered}>
+            <Button startIcon={<DoneAllIcon />} sx={{ whiteSpace: 'nowrap', flexShrink: 0 }} onClick={selectAllFiltered}>
               Selecionar todos
             </Button>
           </Stack>
@@ -240,6 +240,7 @@ export function AttendancePage() {
               right: 0,
               bottom: 0,
               p: { xs: 2, sm: 0 },
+              pb: { xs: 'max(16px, env(safe-area-inset-bottom))', sm: 0 },
               bgcolor: { xs: 'background.default', sm: 'transparent' },
               borderTop: { xs: '1px solid #deebff', sm: 'none' },
             }}
