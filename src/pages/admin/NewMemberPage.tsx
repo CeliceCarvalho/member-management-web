@@ -24,10 +24,8 @@ export function NewMemberPage() {
   const navigate = useNavigate();
   const [groups, setGroups] = useState<Group[]>([]);
   const [name, setName] = useState('');
-  const [taxId, setTaxId] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState('');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [category, setCategory] = useState('MEMBER');
@@ -55,8 +53,8 @@ export function NewMemberPage() {
   }
 
   async function handleSave() {
-    if (!name || !taxId || !birthDate || !category) {
-      setError('Preencha nome, data de nascimento, CPF e categoria para salvar o membro.');
+    if (!name || !birthDate || !category) {
+      setError('Preencha nome, data de nascimento e categoria para salvar o membro.');
       return;
     }
 
@@ -67,10 +65,8 @@ export function NewMemberPage() {
       await createMemberWithPhoto(
         {
           name,
-          tax_id: taxId,
           birth_date: birthDate,
           phone: phone || null,
-          email: email || null,
           photo_url: null,
           category,
           group_ids: groupIds,
@@ -107,7 +103,7 @@ export function NewMemberPage() {
                 <Button variant="outlined" onClick={() => photoInputRef.current?.click()}>
                   Adicionar Foto
                 </Button>
-                <Typography color="text.secondary">
+                <Typography color="text.secondary" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                   {photoFile?.name ?? 'Nenhum arquivo selecionado'}
                 </Typography>
               </Stack>
@@ -119,7 +115,6 @@ export function NewMemberPage() {
         <FormSection title="Informações Pessoais" icon={<BadgeOutlinedIcon />}>
           <Stack spacing={2}>
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-              <TextField label="CPF" value={taxId} onChange={(event) => setTaxId(event.target.value)} fullWidth />
               <TextField label="Data de Nascimento" type="date" value={birthDate} onChange={(event) => setBirthDate(event.target.value)} fullWidth InputLabelProps={{ shrink: true }} />
               <TextField select label="Categoria" value={category} onChange={(event) => setCategory(event.target.value)} fullWidth>
                 <MenuItem value="MEMBER">Membro</MenuItem>
@@ -136,7 +131,6 @@ export function NewMemberPage() {
           <Stack spacing={2}>
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
               <TextField label="Telefone" value={phone} onChange={(event) => setPhone(event.target.value)} fullWidth />
-              <TextField label="E-mail" type="email" value={email} onChange={(event) => setEmail(event.target.value)} fullWidth />
             </Stack>
             <Select
               multiple
@@ -182,7 +176,7 @@ export function NewMemberPage() {
 
 function FormSection({ children, icon, title }: { children: React.ReactNode; icon: React.ReactNode; title: string }) {
   return (
-    <Card variant="outlined" sx={{ p: 3, borderColor: '#d7dee8' }}>
+    <Card variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderColor: '#d7dee8' }}>
       <Stack direction="row" spacing={1.5} alignItems="center" mb={3}>
         <Avatar sx={{ bgcolor: '#bfe9fb', color: 'primary.dark' }}>{icon}</Avatar>
         <Typography variant="h5" fontWeight={900}>

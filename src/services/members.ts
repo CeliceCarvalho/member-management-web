@@ -34,7 +34,7 @@ export async function getMember(memberId: string) {
 
 export type MemberCreatePayload = {
   name: string;
-  tax_id: string;
+  tax_id?: string | null;
   birth_date: string;
   phone?: string | null;
   email?: string | null;
@@ -51,7 +51,7 @@ export async function createMember(payload: MemberCreatePayload) {
 export async function createMemberWithPhoto(payload: MemberCreatePayload, photo?: File | null) {
   const formData = new FormData();
   formData.append('name', payload.name);
-  formData.append('tax_id', payload.tax_id);
+  if (payload.tax_id) formData.append('tax_id', payload.tax_id);
   formData.append('birth_date', payload.birth_date);
   formData.append('category', payload.category);
 

@@ -30,10 +30,8 @@ export function EditMemberPage() {
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const [groups, setGroups] = useState<Group[]>([]);
   const [name, setName] = useState('');
-  const [taxId, setTaxId] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState('');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [category, setCategory] = useState('MEMBER');
@@ -42,22 +40,24 @@ export function EditMemberPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [initialValues, setInitialValues] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
+      setInitialValues(null);
+      setLoading(true);
       if (!memberId) return;
       try {
         const [member, loadedGroups] = await Promise.all([getMember(memberId), listGroups()]);
         setName(member.name);
-        setTaxId(member.tax_id);
         setBirthDate(member.birth_date);
         setPhone(member.phone ?? '');
-        setEmail(member.email ?? '');
         setPhotoPreviewUrl(member.photo_url ?? '');
         setCategory(member.category);
         setStatus(member.status);
         setGroupIds(member.group_ids);
         setGroups(loadedGroups);
+        setInitialValues(JSON.stringify([member.name, member.birth_date, member.phone ?? '', member.photo_url ?? '', member.category, member.status, [...member.group_ids].sort()]));
       } catch {
         setError('Não foi possível carregar o membro.');
       } finally {
@@ -83,9 +83,12 @@ export function EditMemberPage() {
     });
   }
 
+  const hasChanges = initialValues !== null && (photoFile !== null || JSON.stringify([name, birthDate, phone, photoPreviewUrl, category, status, [...groupIds].sort()]) !== initialValues);
+
   async function handleSave() {
-    if (!memberId || !name || !taxId || !birthDate || !category) {
-      setError('Preencha nome, data de nascimento, CPF e categoria.');
+    if (loading || saving || !hasChanges) return;
+    if (!memberId || !name || !birthDate || !category) {
+      setError('Preencha nome, data de nascimento e categoria.');
       return;
     }
 
@@ -95,10 +98,8 @@ export function EditMemberPage() {
       const uploadedPhoto = photoFile ? await uploadMemberPhoto(photoFile) : null;
       await updateMember(memberId, {
         name,
-        tax_id: taxId,
         birth_date: birthDate,
         phone: phone || null,
-        email: email || null,
         photo_url: uploadedPhoto?.url ?? (photoPreviewUrl || null),
         category,
         status,
@@ -132,7 +133,6 @@ export function EditMemberPage() {
         </FormSection> : null}
         {!loading ? <FormSection title="Informações Pessoais" icon={<BadgeOutlinedIcon />}>
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-            <TextField label="CPF" value={taxId} onChange={(event) => setTaxId(event.target.value)} fullWidth />
             <TextField label="Data de Nascimento" type="date" value={birthDate} onChange={(event) => setBirthDate(event.target.value)} fullWidth InputLabelProps={{ shrink: true }} />
             <TextField select label="Categoria" value={category} onChange={(event) => setCategory(event.target.value)} fullWidth>
               <MenuItem value="MEMBER">Membro</MenuItem>
@@ -151,7 +151,6 @@ export function EditMemberPage() {
           <Stack spacing={2}>
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
               <TextField label="Telefone" value={phone} onChange={(event) => setPhone(event.target.value)} fullWidth />
-              <TextField label="E-mail" type="email" value={email} onChange={(event) => setEmail(event.target.value)} fullWidth />
             </Stack>
             <Typography fontWeight={800}>Grupo</Typography>
             <FormGroup sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: 1 }}>
@@ -163,7 +162,7 @@ export function EditMemberPage() {
         </FormSection> : null}
         {!loading ? <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="flex-end">
           <Button variant="outlined" size="large" onClick={() => navigate(memberId ? `/admin/members/${memberId}` : '/admin/members')}>Cancelar</Button>
-          <Button variant="contained" size="large" disabled={saving} onClick={handleSave}>{saving ? 'Salvando...' : 'Salvar Membro'}</Button>
+          <Button variant="contained" size="large" disabled={saving || !hasChanges} onClick={handleSave}>{saving ? 'Salvando...' : 'Salvar Membro'}</Button>
         </Stack> : null}
       </Stack>
     </AdminLayout>
@@ -172,7 +171,7 @@ export function EditMemberPage() {
 
 function FormSection({ children, icon, title }: { children: React.ReactNode; icon: React.ReactNode; title: string }) {
   return (
-    <Card variant="outlined" sx={{ p: 3, borderColor: '#d7dee8' }}>
+    <Card variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderColor: '#d7dee8' }}>
       <Stack direction="row" spacing={1.5} alignItems="center" mb={3}>
         <Avatar sx={{ bgcolor: '#bfe9fb', color: 'primary.dark' }}>{icon}</Avatar>
         <Typography variant="h5" fontWeight={900}>{title}</Typography>

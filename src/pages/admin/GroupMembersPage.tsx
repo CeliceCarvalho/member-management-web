@@ -71,7 +71,7 @@ export function GroupMembersPage() {
         {!loading && !error ? (
           <Card variant="outlined" sx={{ overflow: 'hidden', borderColor: '#d7dee8' }}>
             <Box sx={{ overflowX: 'auto' }}>
-              <Table>
+              <Table className="mobile-member-table">
                 <TableHead>
                   <TableRow>
                     <TableCell>Foto</TableCell>
@@ -87,11 +87,10 @@ export function GroupMembersPage() {
                       <TableCell><Avatar src={member.photo_url ?? undefined}>{member.name.charAt(0)}</Avatar></TableCell>
                       <TableCell>
                         <Typography fontWeight={800}>{member.name}</Typography>
-                        <Typography color="text.secondary">{member.email ?? 'E-mail não informado'}</Typography>
                       </TableCell>
                       <TableCell><Chip label={categoryLabel(member.category)} sx={{ bgcolor: '#deebff', color: 'primary.dark', fontWeight: 800 }} /></TableCell>
-                      <TableCell>{member.phone ?? 'Não informado'}</TableCell>
-                      <TableCell>{member.status === 'ACTIVE' ? 'Ativo' : 'Inativo'}</TableCell>
+                      <TableCell data-label="Telefone">{member.phone ?? 'Não informado'}</TableCell>
+                      <TableCell data-label="Status">{member.status === 'ACTIVE' ? 'Ativo' : 'Inativo'}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

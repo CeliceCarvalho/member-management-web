@@ -36,7 +36,7 @@ export type Group = {
 export type Member = {
   id: string;
   name: string;
-  tax_id: string;
+  tax_id: string | null;
   birth_date: string;
   phone: string | null;
   email: string | null;

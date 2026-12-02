@@ -76,7 +76,7 @@ export function MemberDetailPage() {
 
       {member ? (
         <Stack spacing={3}>
-          <Card variant="outlined" sx={{ p: 3, borderColor: '#cfd7e3' }}>
+          <Card variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderColor: '#cfd7e3' }}>
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} alignItems={{ xs: 'flex-start', md: 'center' }}>
               <Avatar src={member.photo_url ?? undefined} sx={{ width: 132, height: 132, fontSize: 42 }}>
                 {member.name.charAt(0)}
@@ -91,7 +91,7 @@ export function MemberDetailPage() {
                 <Typography color="text.secondary" fontWeight={600}>
                   {memberGroups[0]?.name ?? 'Sem grupo vinculado'}
                 </Typography>
-                <Stack direction="row" spacing={1.5} mt={2}>
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} mt={2}>
                   <Button variant="contained" startIcon={<EditIcon />} onClick={() => navigate(`/admin/members/${member.id}/edit`)}>
                     Editar Perfil
                   </Button>
@@ -119,10 +119,8 @@ export function MemberDetailPage() {
           <Stack direction={{ xs: 'column', lg: 'row' }} spacing={3} alignItems="flex-start">
             <Stack spacing={3} flex={1}>
               <CardSection title="Informações Pessoais" icon={<PersonOutlineIcon />}>
-                <InfoRow label="CPF" value={member.tax_id} />
                 <InfoRow label="Idade" value={`${member.age} anos (${new Date(`${member.birth_date}T00:00:00`).toLocaleDateString('pt-BR')})`} />
                 <InfoRow label="Telefone" value={member.phone ?? 'Não informado'} />
-                <InfoRow label="Email" value={member.email ?? 'Não informado'} />
               </CardSection>
 
               <CardSection title="Participação em Grupos" icon={<GroupsIcon />}>
@@ -193,7 +191,7 @@ function CardSection({
   title: string;
 }) {
   return (
-    <Card variant="outlined" sx={{ p: 3, borderColor: '#cfd7e3' }}>
+    <Card variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderColor: '#cfd7e3' }}>
       <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
         <Stack direction="row" spacing={1.5} alignItems="center">
           <Box color="primary.dark">{icon}</Box>
@@ -214,7 +212,7 @@ function CardSection({
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <Stack direction="row" justifyContent="space-between" spacing={2} sx={{ bgcolor: '#f1f3f6', borderRadius: 2, p: 2, mb: 1.25 }}>
+    <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" spacing={{ xs: 0.5, sm: 2 }} sx={{ overflowWrap: 'anywhere', bgcolor: '#f1f3f6', borderRadius: 2, p: 2, mb: 1.25 }}>
       <Typography color="text.secondary">{label}</Typography>
       <Typography fontWeight={800}>{value}</Typography>
     </Stack>
