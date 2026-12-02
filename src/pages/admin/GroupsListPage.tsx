@@ -22,7 +22,8 @@ import { useNavigate } from 'react-router-dom';
 
 import { AdminLayout } from '../../layouts/AdminLayout';
 import { ListPageSkeleton } from '../../components/LoadingSkeletons';
-import { listGroupsPage, updateGroup } from '../../services/groups';
+import { ConfirmationDialog } from '../../components/ConfirmationDialog';
+import { deleteGroup, listGroupsPage, updateGroup } from '../../services/groups';
 import type { Group } from '../../services/types';
 import { groupTypeLabel } from '../../utils/labels';
 
@@ -34,6 +35,7 @@ export function GroupsListPage() {
   const [menuGroup, setMenuGroup] = useState<Group | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<{ group: Group; action: 'deactivate' | 'delete' } | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -44,12 +46,13 @@ export function GroupsListPage() {
   }, [search]);
 
   async function handleDeactivateGroup(group: Group) {
-    if (!window.confirm(`Desativar ${group.name}?`)) {
-      return;
-    }
-
     const updatedGroup = await updateGroup(group.id, { active: false });
     setGroups((current) => current.map((item) => (item.id === updatedGroup.id ? updatedGroup : item)));
+  }
+
+  async function handleDeleteGroup(group: Group) {
+    await deleteGroup(group.id);
+    setGroups((current) => current.filter((item) => item.id !== group.id));
   }
 
   return (
@@ -84,14 +87,14 @@ export function GroupsListPage() {
                 key={group.id}
                 variant="outlined"
                 onClick={() => navigate(`/admin/groups/${group.id}`)}
-                sx={{ p: 2.5, borderColor: '#c7cfd6', cursor: 'pointer' }}
+                sx={{ p: { xs: 2, sm: 2.5 }, position: 'relative', borderColor: '#c7cfd6', cursor: 'pointer' }}
               >
                 <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems={{ md: 'center' }}>
                   <Avatar sx={{ width: 64, height: 64, bgcolor: '#ffd978', color: 'primary.dark' }}>
                     <GroupsIcon />
                   </Avatar>
 
-                  <Box flex={1}>
+                  <Box flex={1} sx={{ minWidth: 0, pr: { xs: 4, md: 0 }, overflowWrap: 'anywhere' }}>
                     <Typography variant="h5" fontWeight={900}>
                       {group.name}
                     </Typography>
@@ -109,6 +112,8 @@ export function GroupsListPage() {
                   <Chip label={group.active ? 'Ativo' : 'Inativo'} sx={{ bgcolor: group.active ? '#d8f8e4' : '#f3f4f6', fontWeight: 800 }} />
 
                   <IconButton
+                    aria-label={`Mais opções de ${group.name}`}
+                    sx={{ position: { xs: 'absolute', md: 'static' }, top: 12, right: 12 }}
                     onClick={(event) => {
                       event.stopPropagation();
                       setMenuAnchor(event.currentTarget);
@@ -165,10 +170,11 @@ export function GroupsListPage() {
             Ver membros
           </MenuItem>
           <MenuItem
+            disabled={!menuGroup?.active}
             sx={{ color: 'error.main' }}
-            onClick={async () => {
+            onClick={() => {
               if (menuGroup) {
-                await handleDeactivateGroup(menuGroup);
+                setConfirmation({ group: menuGroup, action: 'deactivate' });
               }
               setMenuAnchor(null);
               setMenuGroup(null);
@@ -176,7 +182,35 @@ export function GroupsListPage() {
           >
             Desativar grupo
           </MenuItem>
+          <MenuItem
+            sx={{ color: 'error.main' }}
+            onClick={() => {
+              if (menuGroup) {
+                setConfirmation({ group: menuGroup, action: 'delete' });
+              }
+              setMenuAnchor(null);
+              setMenuGroup(null);
+            }}
+          >
+            Excluir grupo
+          </MenuItem>
         </Menu>
+        {confirmation ? (
+          <ConfirmationDialog
+            title={confirmation.action === 'delete' ? 'Excluir grupo' : 'Desativar grupo'}
+            description={confirmation.action === 'delete'
+              ? `Deseja excluir o grupo "${confirmation.group.name}"? Esta ação não pode ser desfeita.`
+              : `Deseja desativar o grupo "${confirmation.group.name}"? Novos eventos recorrentes deixarão de ser gerados.`}
+            confirmLabel={confirmation.action === 'delete' ? 'Excluir grupo' : 'Desativar grupo'}
+            errorMessage={confirmation.action === 'delete'
+              ? 'Não foi possível excluir o grupo. Tente novamente.'
+              : 'Não foi possível desativar o grupo. Tente novamente.'}
+            onConfirm={() => confirmation.action === 'delete'
+              ? handleDeleteGroup(confirmation.group)
+              : handleDeactivateGroup(confirmation.group)}
+            onClose={() => setConfirmation(null)}
+          />
+        ) : null}
       </Stack>
     </AdminLayout>
   );
