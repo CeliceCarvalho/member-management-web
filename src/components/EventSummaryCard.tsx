@@ -37,7 +37,7 @@ export function EventSummaryCard({ event, label }: EventSummaryCardProps) {
           </Box>
         </Box>
 
-        <Stack flex={1} spacing={0.75}>
+        <Stack flex={1} spacing={0.75} sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
           {label ? (
             <Typography variant="caption" color="text.secondary" fontWeight={700}>
               {label}

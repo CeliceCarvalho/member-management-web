@@ -59,14 +59,14 @@ export function DashboardPage() {
       {error ? <Alert severity="error">{error}</Alert> : null}
       {!loading && !error ? (
         <Stack spacing={3}>
-          <Stack direction={{ xs: 'column', md: 'row' }} spacing={3}>
+          <Stack sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' }, gap: { xs: 1.5, sm: 3 } }}>
             <MetricCard icon={<PeopleAltIcon />} label="Membros ativos" value={activeMembers.toLocaleString('pt-BR')} />
             <MetricCard icon={<CalendarMonthIcon />} label="Eventos cadastrados" value={events.length.toString()} />
             <MetricCard icon={<GroupsIcon />} label="Grupos ativos" value={groups.filter((group) => group.active).length.toString()} />
             <MetricCard icon={<TrendingUpIcon />} label="Presenças registradas" value={events.reduce((total, event) => total + event.attendance_member_ids.length, 0).toString()} />
           </Stack>
 
-          <Card variant="outlined" sx={{ p: 3, borderColor: '#d7dee8' }}>
+          <Card variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderColor: '#d7dee8' }}>
             <Typography variant="h5" fontWeight={900} mb={2}>
               Próximos Eventos
             </Typography>
@@ -96,7 +96,7 @@ export function DashboardPage() {
 
 function MetricCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <Card variant="outlined" sx={{ flex: 1, p: 3, borderColor: '#d7dee8' }}>
+    <Card variant="outlined" sx={{ flex: 1, minWidth: 0, p: { xs: 2, sm: 3 }, borderColor: '#d7dee8' }}>
       <Avatar sx={{ bgcolor: '#bfe9fb', color: 'primary.dark', mb: 2 }}>{icon}</Avatar>
       <Typography variant="h4" fontWeight={900}>
         {value}

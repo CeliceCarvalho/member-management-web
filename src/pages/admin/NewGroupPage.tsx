@@ -171,7 +171,7 @@ export function NewGroupPage() {
 
 function FormSection({ children, icon, title }: { children: React.ReactNode; icon: React.ReactNode; title: string }) {
   return (
-    <Card variant="outlined" sx={{ p: 3, borderColor: '#d7dee8' }}>
+    <Card variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderColor: '#d7dee8' }}>
       <Stack direction="row" spacing={1.5} alignItems="center" mb={3}>
         <Avatar sx={{ bgcolor: '#bfe9fb', color: 'primary.dark' }}>{icon}</Avatar>
         <Typography variant="h5" fontWeight={900}>

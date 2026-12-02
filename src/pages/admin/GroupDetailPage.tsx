@@ -66,7 +66,7 @@ export function GroupDetailPage() {
       {error ? <Alert severity="error">{error}</Alert> : null}
       {group ? (
         <Stack spacing={3}>
-          <Card variant="outlined" sx={{ p: 3, borderColor: '#cfd7e3' }}>
+          <Card variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderColor: '#cfd7e3' }}>
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} alignItems={{ md: 'center' }}>
               <Avatar sx={{ width: 80, height: 80, bgcolor: '#ffd978', color: 'primary.dark' }}><GroupsIcon /></Avatar>
               <Stack flex={1} spacing={1}>
@@ -84,7 +84,7 @@ export function GroupDetailPage() {
           </Card>
 
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={3}>
-            <Card variant="outlined" sx={{ flex: 1, p: 3, borderColor: '#cfd7e3' }}>
+            <Card variant="outlined" sx={{ flex: 1, minWidth: 0, p: { xs: 2, sm: 3 }, borderColor: '#cfd7e3' }}>
               <Stack direction="row" spacing={1.5} alignItems="center" mb={2}>
                 <Avatar sx={{ bgcolor: '#bfe9fb', color: 'primary.dark' }}><ScheduleIcon /></Avatar>
                 <Typography variant="h5" fontWeight={900}>Encontro</Typography>
@@ -93,7 +93,7 @@ export function GroupDetailPage() {
               <InfoRow label="Horário" value={group.time?.slice(0, 5) ?? 'Não informado'} />
               <InfoRow label="Local" value={group.recurring_location ?? 'Não informado'} />
             </Card>
-            <Card variant="outlined" sx={{ flex: 1, p: 3, borderColor: '#cfd7e3' }}>
+            <Card variant="outlined" sx={{ flex: 1, minWidth: 0, p: { xs: 2, sm: 3 }, borderColor: '#cfd7e3' }}>
               <Stack direction="row" spacing={1.5} alignItems="center" mb={2}>
                 <Avatar sx={{ bgcolor: '#ffd978', color: 'primary.dark' }}><PeopleAltIcon /></Avatar>
                 <Typography variant="h5" fontWeight={900}>Liderança</Typography>
@@ -105,7 +105,7 @@ export function GroupDetailPage() {
             </Card>
           </Stack>
 
-          <Card variant="outlined" sx={{ p: 3, borderColor: '#cfd7e3' }}>
+          <Card variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderColor: '#cfd7e3' }}>
             <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" spacing={2} mb={2}>
               <Typography variant="h5" fontWeight={900}>Membros do Grupo</Typography>
               <Button variant="outlined" onClick={() => navigate(`/admin/groups/${group.id}/members`)}>Ver membros</Button>
@@ -125,7 +125,7 @@ export function GroupDetailPage() {
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <Stack direction="row" justifyContent="space-between" spacing={2} sx={{ bgcolor: '#f1f3f6', borderRadius: 2, p: 2, mb: 1.25 }}>
+    <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" spacing={{ xs: 0.5, sm: 2 }} sx={{ overflowWrap: 'anywhere', bgcolor: '#f1f3f6', borderRadius: 2, p: 2, mb: 1.25 }}>
       <Typography color="text.secondary">{label}</Typography>
       <Typography fontWeight={800}>{value}</Typography>
     </Stack>

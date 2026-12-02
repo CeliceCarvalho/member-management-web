@@ -72,7 +72,7 @@ export function EventDetailPage() {
 
       {event ? (
         <Stack spacing={3}>
-          <Card variant="outlined" sx={{ p: 3, borderColor: '#cfd7e3' }}>
+          <Card variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderColor: '#cfd7e3' }}>
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} alignItems={{ md: 'center' }}>
               <Box sx={{ width: 86, height: 92, borderRadius: 2, bgcolor: '#deebff', display: 'grid', placeItems: 'center' }}>
                 <Box textAlign="center">
@@ -111,7 +111,7 @@ export function EventDetailPage() {
               ['Horário', formatTimeRange(event.start_time, event.end_time)],
               ['Recorrente', event.recurring ? 'Sim' : 'Não'],
             ]} />
-            <Card variant="outlined" sx={{ flex: 1, p: 3, borderColor: '#cfd7e3' }}>
+            <Card variant="outlined" sx={{ flex: 1, minWidth: 0, p: { xs: 2, sm: 3 }, borderColor: '#cfd7e3' }}>
               <Stack direction="row" spacing={1.5} alignItems="center" mb={2}>
                 <Avatar sx={{ bgcolor: '#ffd978', color: 'primary.dark' }}><GroupsIcon /></Avatar>
                 <Typography variant="h5" fontWeight={900}>Grupos Vinculados</Typography>
@@ -124,7 +124,7 @@ export function EventDetailPage() {
             </Card>
           </Stack>
 
-          <Card variant="outlined" sx={{ p: 3, borderColor: '#cfd7e3' }}>
+          <Card variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderColor: '#cfd7e3' }}>
             <Typography variant="h5" fontWeight={900}>Presença</Typography>
             <Typography variant="h3" color="primary.dark" fontWeight={900} mt={2}>
               {event.attendance_member_ids.length}
@@ -144,14 +144,14 @@ export function EventDetailPage() {
 
 function InfoCard({ icon, rows, title }: { icon: React.ReactNode; rows: string[][]; title: string }) {
   return (
-    <Card variant="outlined" sx={{ flex: 1, p: 3, borderColor: '#cfd7e3' }}>
+    <Card variant="outlined" sx={{ flex: 1, minWidth: 0, p: { xs: 2, sm: 3 }, borderColor: '#cfd7e3' }}>
       <Stack direction="row" spacing={1.5} alignItems="center" mb={2}>
         <Avatar sx={{ bgcolor: '#bfe9fb', color: 'primary.dark' }}>{icon}</Avatar>
         <Typography variant="h5" fontWeight={900}>{title}</Typography>
       </Stack>
       <Stack spacing={1.25}>
         {rows.map(([label, value]) => (
-          <Stack key={label} direction="row" justifyContent="space-between" sx={{ bgcolor: '#f1f3f6', borderRadius: 2, p: 2 }}>
+          <Stack key={label} direction={{ xs: 'column', sm: 'row' }} spacing={0.5} justifyContent="space-between" sx={{ overflowWrap: 'anywhere', bgcolor: '#f1f3f6', borderRadius: 2, p: 2 }}>
             <Typography color="text.secondary">{label}</Typography>
             <Typography fontWeight={800}>{value}</Typography>
           </Stack>
